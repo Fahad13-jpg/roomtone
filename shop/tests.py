@@ -408,6 +408,10 @@ class Staff(Shop):
 
 
 class Upkeep(Shop):
+    def test_no_server_side_cursors(self):
+        """They fail at random behind a connection pooler, and only when several people visit at once."""
+        self.assertTrue(connection.vendor == "sqlite" or connection.settings_dict["DISABLE_SERVER_SIDE_CURSORS"])
+
     def test_daily_needs_the_secret(self):
         self.assertEqual(self.client.get(reverse("daily")).status_code, 404)
         with override_settings(CRON_SECRET="s3cret", DEMO_MODE=False):
