@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block title %}Make an account{% endblock %}
+{% block main %}<div class="narrow"><h1>Make an account</h1><p class="lede">It keeps your saved colors and orders together and fills in your address next time.</p><form class="stack" method="post" novalidate data-once>{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">{% for f in form %}{% include "_field.html" with field=f %}{% endfor %}<button class="btn btn--wide">Make my account</button></form><p>Have one already? <a href="{% url 'login' %}">Sign in</a>.</p></div>{% endblock %}

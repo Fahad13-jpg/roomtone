@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}Track an order{% endblock %}
+{% block main %}<div class="narrow"><h1>Track an order</h1><p class="lede">You will find the number on your order page. It starts with RT.</p>
+<form class="stack" method="post" novalidate>{% csrf_token %}{% if form.non_field_errors %}<p class="alert" role="alert">{{ form.non_field_errors.0 }}</p>{% endif %}{% include "_field.html" with field=form.number %}{% include "_field.html" with field=form.email %}<button class="btn btn--wide">Find my order</button></form></div>{% endblock %}

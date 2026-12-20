@@ -1,0 +1,78 @@
+{% load static money %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} | Roomtone</title>
+  <meta name="description" content="{% block description %}Interior paint in 48 colors. See a color on a real wall, work out how much you need, and order samples or cans.{% endblock %}">
+  <meta name="theme-color" content="#0b1a33">
+  <meta property="og:title" content="{% block og %}Roomtone paint{% endblock %}">
+  <meta property="og:description" content="See the color on a wall before you buy it.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{% static 'brand/share.jpg' %}">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="{% static 'brand/favicon.svg' %}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{% static 'brand/touch-icon.png' %}">
+  <link rel="preload" href="{% static 'fonts/archivo.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <link rel="stylesheet" href="{% url 'palette' palette_version %}">
+  {% block head %}{% endblock %}
+  <script src="{% static 'js/shop.js' %}" type="module"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the main content</a>
+  {% block header %}
+  <header class="head">
+    <div class="wrap head__in">
+      <a class="logo" href="{% url 'home' %}"><img src="{% static 'brand/mark.svg' %}" alt="" width="30" height="30">Roomtone</a>
+      <nav class="nav" aria-label="Main">
+        {% include "_nav.html" %}
+      </nav>
+      <div class="head__tools">
+        <a class="icon-btn wide" href="{% url 'saved' %}" aria-label="Saved colors">{% icon "heart" 24 %}</a>
+        <a class="icon-btn wide" href="{% url 'account' %}" aria-label="{% if user.is_authenticated %}Your account{% else %}Sign in{% endif %}">{% icon "user" 24 %}</a>
+        <a class="icon-btn bag" href="{% url 'cart' %}" aria-label="Cart" data-cart>{% icon "shopping-bag" 24 %}<span class="bag__n num" data-count{% if not cart_count %} hidden{% endif %}>{{ cart_count }}</span></a>
+        <button class="icon-btn menu-btn" type="button" aria-label="Open the menu" data-open="menu">{% icon "list" 26 %}</button>
+      </div>
+    </div>
+  </header>
+  <dialog class="menu" id="menu" aria-label="Menu">
+    <div class="menu__top"><span>Menu</span><button class="icon-btn" type="button" aria-label="Close the menu" data-close>{% icon "x" 26 %}</button></div>
+    <nav aria-label="Menu">
+      {% include "_nav.html" %}
+      <a class="small" href="{% url 'saved' %}">Saved colors</a>
+      <a class="small" href="{% url 'account' %}">{% if user.is_authenticated %}Your account{% else %}Sign in{% endif %}</a>
+      <a class="small" href="{% url 'track' %}">Track an order</a>
+      <a class="small" href="{% url 'help' %}">Shipping and returns</a>
+      <a class="small" href="{% url 'contact' %}">Contact</a>
+    </nav>
+  </dialog>
+  {% endblock %}
+  <main id="main">
+    {% if messages %}<div class="wrap notes-top" role="status">{% for message in messages %}<p class="note{% if message.level_tag == 'error' %} note--error{% endif %}">{% if message.level_tag == 'error' %}{% icon "warning-circle" 22 %}{% else %}{% icon "check-circle" 22 %}{% endif %}<span>{{ message }}</span></p>{% endfor %}</div>{% endif %}
+    {% block main %}{% endblock %}
+  </main>
+  {% block footer %}
+  <footer class="foot">
+    <div class="wrap">
+      <div class="foot__grid">
+        <div>
+          <a class="logo" href="{% url 'home' %}"><img src="{% static 'brand/mark-light.svg' %}" alt="" width="30" height="30">Roomtone</a>
+          <p>{{ store.ADDRESS }}<br>{{ store.HOURS }}</p>
+          <a href="tel:+17175550148">{{ store.PHONE }}</a><br><a href="mailto:{{ store.EMAIL }}">{{ store.EMAIL }}</a>
+        </div>
+        <div><h2>Shop</h2><ul><li><a href="{% url 'colors' %}">Colors</a></li><li><a href="{% url 'products' %}">Paint and tools</a></li><li><a href="{% url 'visualizer' %}">Try a room</a></li><li><a href="{% url 'calculator' %}">Paint calculator</a></li></ul></div>
+        <div><h2>Help</h2><ul><li><a href="{% url 'help' %}">Shipping and returns</a></li><li><a href="{% url 'track' %}">Track an order</a></li><li><a href="{% url 'guide' %}">Painting guide</a></li><li><a href="{% url 'contact' %}">Contact</a></li></ul></div>
+        <div><h2>Roomtone</h2><ul><li><a href="{% url 'about' %}">About us</a></li><li><a href="{% url 'privacy' %}">Privacy</a></li><li><a href="{% url 'terms' %}">Terms</a></li>
+          <li>{% if demo_mode and not user.is_authenticated %}<form method="post" action="{% url 'staff_demo' %}">{% csrf_token %}<button>See the staff side</button></form>{% else %}<a href="{% url 'staff_overview' %}">Staff</a>{% endif %}</li></ul></div>
+      </div>
+      <div class="foot__note">
+        <p>Roomtone is a made-up brand, built as a portfolio project. {% if stripe_on %}Payments run in Stripe's test mode.{% else %}No card is ever asked for.{% endif %} Nothing is charged and nothing ships.</p>
+        <p>Room photos by <a href="https://polyhaven.com">Poly Haven</a> (CC0). Icons by <a href="https://phosphoricons.com">Phosphor</a>. Screens cannot show paint exactly, so order a sample first.</p>
+      </div>
+    </div>
+  </footer>
+  {% endblock %}
+  <dialog class="drawer" id="drawer" aria-label="Cart"></dialog>
+</body>
+</html>

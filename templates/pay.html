@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load money %}
+{% block title %}Test payment{% endblock %}
+{% block main %}<div class="narrow"><h1>Test payment</h1><p class="lede">This page stands in for a card form. Choose how the payment should end. No money moves, and you are not asked for card details.</p>
+  <div class="panel"><p class="sum"><span>Order</span><strong>{{ order.number }}</strong></p><p class="sum sum--total"><span>To pay</span><span class="num">{{ order.total|money2 }}</span></p></div>
+  <form class="stack" method="post">{% csrf_token %}<button class="btn btn--wide" name="result" value="approve">Approve the payment</button><button class="btn btn--plain btn--wide" name="result" value="decline">Decline it</button></form>
+  <p class="muted">We are keeping your items aside for {{ store.HOLD_MINUTES }} minutes.</p></div>{% endblock %}

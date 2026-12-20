@@ -1,0 +1,5 @@
+{% with here=request.resolver_match.url_name %}<a href="{% url 'colors' %}"{% if here == "colors" or here == "color" %} aria-current="page"{% endif %}>Colors</a>
+<a href="{% url 'visualizer' %}"{% if here == "visualizer" %} aria-current="page"{% endif %}>Try a room</a>
+<a href="{% url 'calculator' %}"{% if here == "calculator" %} aria-current="page"{% endif %}>Calculator</a>
+<a href="{% url 'products' %}"{% if here == "products" or here == "product" %} aria-current="page"{% endif %}>Paint and tools</a>
+<a href="{% url 'guide' %}"{% if here == "guide" %} aria-current="page"{% endif %}>Guide</a>{% endwith %}

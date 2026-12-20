@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load static money %}
+{% block title %}Checkout{% endblock %}
+{% block main %}
+<div class="wrap page-head"><h1>Checkout</h1>{% if not user.is_authenticated %}<p>No account needed. Have one? <a href="{% url 'login' %}?next={% url 'checkout' %}">Sign in</a> to fill this in for you.</p>{% endif %}</div>
+<div class="wrap two">
+  <form class="form" method="post" novalidate data-checkout data-once>{% csrf_token %}{{ form.request_key }}
+    {% if form.non_field_errors %}<div class="alert" role="alert">{{ form.non_field_errors.0 }} <a href="{% url 'cart' %}">Back to the cart</a></div>{% elif form.errors %}<div class="alert" role="alert">Please check the fields marked below.</div>{% endif %}
+    {% include "_field.html" with field=form.email %}{% include "_field.html" with field=form.name %}{% include "_field.html" with field=form.address1 %}
+    {% include "_field.html" with field=form.address2 half=True %}{% include "_field.html" with field=form.city half=True %}{% include "_field.html" with field=form.state half=True %}{% include "_field.html" with field=form.zip half=True %}
+    {% include "_field.html" with field=form.phone half=True %}{% include "_field.html" with field=form.note half=True %}
+    <div class="field"><label class="check">{{ form.policy }}<span>{{ form.policy.label }} Tools and primer can come back within 30 days.</span></label>{% if form.policy.errors %}<p class="error" id="policy-error">{{ form.policy.errors.0 }}</p>{% endif %}</div>
+    <div class="stack"><button class="btn">Continue to payment</button><p class="muted">We deliver to the 48 connected states and Washington, DC. {% if stripe_on %}You pay on Stripe's page, in test mode.{% else %}This is a demonstration: the next page is a test payment and asks for no card.{% endif %}</p></div>
+  </form>
+  <aside><h2 class="sr">Your order</h2><ul class="stack">{% for line in q.lines %}<li class="line">{% include "_pic.html" with slug=line.variant.product.slug %}<span><strong>{{ line.title }}</strong><small>{{ line.detail }}, {{ line.quantity }}</small></span><span class="num">{{ line.total|money }}</span></li>{% endfor %}</ul><div class="stack" data-summary-box>{% include "_summary.html" %}</div></aside>
+</div>
+{% endblock %}

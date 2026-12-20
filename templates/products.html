@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% load static money %}
+{% block title %}Paint and tools{% endblock %}
+{% block main %}
+<div class="wrap page-head"><h1>Paint and tools</h1><p class="lede">Three finishes, a primer, a ceiling white, and only the tools we use ourselves.</p></div>
+<div class="wrap">
+  {% if sample %}<div class="sample-band"><div class="stack"><h2>Start with samples, {{ sample.from_price|money }} each</h2><p class="lede">{{ sample.short }} Samples ship for {{ store.SAMPLE_SHIPPING|money }}, or free when you order {{ store.FREE_SAMPLES_FROM }}.</p></div><a class="btn" href="{% url 'colors' %}">Choose colors</a></div>{% endif %}
+  {% for kind, label, items in groups %}{% if items %}<section class="group"><h2>{{ label }}</h2><div class="shelf shelf--{{ kind }}">
+    {% for p in items %}<a class="item{% if p.slug == 'everything-kit' %} item--wide{% endif %}" href="{{ p.get_absolute_url }}"><span class="item__art {% if 'matte' in p.slug %}c-calamine{% elif 'eggshell' in p.slug %}c-billiard-hall{% elif 'semi' in p.slug %}c-blueprint{% endif %}">{% if p.kind == "paint" %}{% include "art/can.html" %}{% else %}{% include "art/tool.html" with slug=p.slug %}{% endif %}</span><h3>{{ p.name }}</h3><p>{{ p.short }}</p><span class="price num">{% if p.variants.all|length > 1 %}From {% endif %}{{ p.from_price|money }}</span></a>{% endfor %}
+  </div></section>{% endif %}{% endfor %}
+</div><div class="section"></div>
+{% endblock %}

@@ -1,0 +1,1 @@
+{% load money %}{% if q.free_shipping_gap %}<div class="gap"><label for="gap-{{ where|default:'page' }}">{{ q.free_shipping_gap|money }} more for free shipping</label><progress id="gap-{{ where|default:'page' }}" max="{{ store.FREE_SHIPPING_FROM }}" value="{{ q.goods }}"></progress></div>{% endif %}

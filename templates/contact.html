@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% load money %}{% block title %}Contact{% endblock %}
+{% block main %}<div class="wrap page-head"><h1>Ask us anything about paint</h1><p class="lede">Tell us the room, which way it faces, and what is staying in it. We answer within one working day.</p></div>
+<div class="wrap two"><form class="form" method="post" novalidate data-once>{% csrf_token %}{% if form.errors %}<div class="alert" role="alert">Please check the fields marked below.</div>{% endif %}
+{% include "_field.html" with field=form.topic %}{% include "_field.html" with field=form.name half=True %}{% include "_field.html" with field=form.email half=True %}{% include "_field.html" with field=form.text %}
+<div class="trap" aria-hidden="true"><label for="id_website">Leave this empty</label>{{ form.website }}</div><div><button class="btn">Send message</button></div></form>
+<aside><h3>By phone</h3><p><a href="tel:+17175550148">{{ store.PHONE }}</a><br>{{ store.HOURS }}</p><h3>By email</h3><p><a href="mailto:{{ store.EMAIL }}">{{ store.EMAIL }}</a></p><h3>The mixing room</h3><p>{{ store.ADDRESS }}<br>We have no store there, but pickups are fine if you call first.</p></aside></div>{% endblock %}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load static money %}
+{% block title %}{{ product.name }}{% endblock %}{% block description %}{{ product.short }}{% endblock %}
+{% block main %}
+<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><a href="{% url 'products' %}">Paint and tools</a><span aria-hidden="true">/</span><span aria-current="page">{{ product.name }}</span></nav>
+<div class="product">
+  <div class="product__art {% if product.tinted %}c-billiard-hall{% endif %}" data-tint-art>{% if product.kind == "paint" %}{% include "art/can.html" %}{% else %}{% include "art/tool.html" with slug=product.slug %}{% endif %}</div>
+  <div class="product__buy"><h1>{{ product.name }}</h1><p class="lede">{{ product.description }}</p>
+    <form class="stack" method="post" action="{% url 'cart_add' %}" data-add>{% csrf_token %}
+      {% if product.tinted %}<input type="hidden" name="product" value="{{ product.slug }}"><div class="field"><label for="tint">Color</label><select id="tint" name="color" data-tint>{% for c in colors %}<option value="{{ c.slug }}"{% if c.slug == "billiard-hall" %} selected{% endif %}>{{ c.name }}, {{ c.code }}</option>{% endfor %}</select></div>
+      {% else %}<input type="hidden" name="product" value="{{ product.slug }}">{% endif %}
+      <fieldset class="pick"><legend>Size</legend>{% for v in sizes %}<label class="opt"><input type="radio" name="size" value="{{ v.size }}"{% if forloop.last %} checked{% endif %}{% if not v.stock and not product.tinted %} disabled{% endif %}><span><strong>{{ v.size }}</strong><strong class="num">{{ v.price|money }}</strong>{% if not v.stock and not product.tinted %}<small>Out of stock</small>{% elif v.low and not product.tinted %}<small>Only {{ v.stock }} left</small>{% endif %}</span></label>{% endfor %}</fieldset>
+      <div class="buy">{% include "_qty.html" %}<button class="btn btn--wide">Add to cart</button></div>
+      {% if product.tinted %}<p class="muted">Mixed paint cannot be returned, so <a href="{% url 'colors' %}">try a sample first</a>.</p>{% else %}<p class="muted">Unopened tools and primer can come back within 30 days.</p>{% endif %}
+    </form>
+    <dl class="spec">{% for k, v in product.facts %}<div><dt>{{ k }}</dt><dd>{{ v }}</dd></div>{% endfor %}</dl>
+  </div>
+</div>
+{% if others %}<section class="group section"><h2>Useful on the same weekend</h2><div class="shelf shelf--4">{% for p in others %}<a class="item" href="{{ p.get_absolute_url }}"><span class="item__art">{% include "art/tool.html" with slug=p.slug %}</span><h3>{{ p.name }}</h3><p>{{ p.short }}</p><span class="price num">{{ p.variants.all.0.price|money }}</span></a>{% endfor %}</div></section>{% endif %}</div>
+{% endblock %}

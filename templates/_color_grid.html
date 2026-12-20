@@ -1,0 +1,3 @@
+<div class="wrap"><p class="actions summary" data-summary><strong>{% if colors|length == total %}All {{ total }} colors{% else %}{{ colors|length }} of {{ total }} colors{% endif %}</strong>{% if filtering %}<a class="link" href="{% url 'colors' %}" data-clear>Clear the filters</a>{% endif %}</p>
+{% if colors %}<div class="grid-colors">{% for c in colors %}{% include "_chip.html" with color=c %}{% endfor %}</div>
+{% else %}<div class="empty"><h2>No color fits all of that</h2><p>Try removing one filter. Depth and family are usually the two that argue with each other.</p><a class="btn" href="{% url 'colors' %}" data-clear>Show every color</a></div>{% endif %}</div>

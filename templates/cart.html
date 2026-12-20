@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load static money %}
+{% block title %}Your cart{% endblock %}
+{% block main %}
+<div class="wrap page-head"><h1>Your cart</h1></div>
+{% if not q.lines %}<div class="wrap"><div class="empty"><h2>Nothing in here yet</h2><p class="lede">Most people start with two or three samples at $3 each, then come back for the cans.</p><div class="actions"><a class="btn" href="{% url 'colors' %}">Choose a color</a><a class="link" href="{% url 'calculator' %}">Work out how much you need</a></div></div></div>
+{% else %}
+<div class="wrap two">
+  <div class="stack stack--lg">
+    {% if short %}<div class="alert" role="alert">{% for line, left in short %}<p>{% if left %}Only {{ left }} of {{ line.title }} ({{ line.detail }}) left. Please lower the number.{% else %}{{ line.title }} ({{ line.detail }}) has sold out. Please remove it.{% endif %}</p>{% endfor %}</div>{% endif %}
+    <ul class="rows">{% for line in q.lines %}<li><div class="line">{% include "_pic.html" with slug=line.variant.product.slug %}
+      <span><strong>{% if line.color %}<a href="{{ line.color.get_absolute_url }}">{{ line.title }}</a>{% else %}<a href="{{ line.variant.product.get_absolute_url }}">{{ line.title }}</a>{% endif %}</strong><small>{{ line.detail }}, {{ line.variant.price|money }} each</small></span>
+      <form method="post" action="{% url 'cart_change' %}" data-auto>{% csrf_token %}<input type="hidden" name="key" value="{{ line.key }}">{% include "_qty.html" with value=line.quantity min=0 label="Quantity, 0 removes it" %}<noscript><button class="link">Update</button></noscript></form>
+      <span class="line__price num">{{ line.total|money }}</span></div>
+      <form method="post" action="{% url 'cart_change' %}">{% csrf_token %}<input type="hidden" name="key" value="{{ line.key }}"><input type="hidden" name="quantity" value="0"><button class="link" aria-label="Remove {{ line.title }}">{% icon "trash" 18 %}Remove</button></form></li>{% endfor %}</ul>
+    {% if extras %}<section class="stack"><h3>Do you have these at home?</h3><ul class="rows">{% for p in extras %}{% with v=p.variants.all.0 %}<li><div class="line"><span class="line__pic">{% include "art/tool.html" with slug=p.slug %}</span><span><strong><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></strong><small>{{ p.short }}</small></span><form method="post" action="{% url 'cart_add' %}">{% csrf_token %}<input type="hidden" name="product" value="{{ p.slug }}"><input type="hidden" name="size" value="{{ v.size }}"><button class="btn btn--plain btn--small">Add, {{ v.price|money }}</button></form></div></li>{% endwith %}{% endfor %}</ul></section>{% endif %}
+  </div>
+  <aside><h2 class="sr">Summary</h2>{% include "_summary.html" %}{% include "_ship_gap.html" %}
+    <a class="btn btn--wide" href="{% url 'checkout' %}">Check out</a>
+    {% if q.code %}<form method="post" action="{% url 'cart_code' %}">{% csrf_token %}<button class="link" name="remove" value="1">Remove code {{ q.code }}</button></form>{% else %}{% if q.code_error %}<p class="error">{{ q.code_error }}</p>{% endif %}<form class="code" method="post" action="{% url 'cart_code' %}">{% csrf_token %}<div class="field"><label for="code">Discount code</label><input id="code" name="code" maxlength="20" autocomplete="off" autocapitalize="characters" required></div><button class="btn btn--plain">Apply</button></form><p class="muted">Try FIRSTCOAT for 10% off orders from $50.</p>{% endif %}
+  </aside>
+</div>{% endif %}
+{% endblock %}

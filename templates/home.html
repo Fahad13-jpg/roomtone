@@ -1,0 +1,68 @@
+{% extends "base.html" %}{% load static money %}
+{% block title %}Interior paint you can see first{% endblock %}
+{% block head %}<link rel="preload" as="image" crossorigin href="{% static 'rooms/bedroom-mask-l.webp' %}" media="(min-width: 45.001rem)">{% endblock %}
+{% block main %}
+{% with first=hero.0 %}
+<section class="hero c-{{ first.slug }}" data-hero>
+  {% include "_room.html" with room="bedroom" color=first eager=True alt="A bedroom with paneled walls, painted in the color you pick" %}
+  <div class="hero__text">
+    <h1>Paint the wall before you buy the paint.</h1>
+    <p>Pick a color below and this room changes.</p>
+    <div class="hero__act"><a class="btn" href="{% url 'visualizer' %}">Try a room</a><a class="link" href="{% url 'color' first.slug %}" data-hero-link><span>See <span data-hero-name>{{ first.name }}</span></span>{% icon "arrow-right" 20 %}</a></div>
+  </div>
+  <div class="strip" role="group" aria-label="Paint this room">
+    {% for c in hero %}<button type="button" class="c-{{ c.slug }}" data-slug="{{ c.slug }}" data-name="{{ c.name }}" data-url="{% url 'color' c.slug %}" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}">{{ c.name }}</button>{% endfor %}
+  </div>
+  <div class="hero__below" hidden><p class="lede">Pick a color and this room changes. Then try it in five more rooms, by day and by evening.</p><a class="btn btn--wide" href="{% url 'visualizer' %}">Try a room</a></div>
+</section>
+{% endwith %}
+
+<section class="section">
+  <div class="wrap split-head"><h2>48 colors. You can look at all of them.</h2>
+    <div class="stack"><p class="lede">A wall of three thousand chips does not help anyone. We kept the ones that hold up in real rooms, and wrote down what each one does in north light.</p><a class="link" href="{% url 'colors' %}">Filter by family, undertone and light {% icon "arrow-right" 20 %}</a></div></div>
+  <div class="chipwall">{% for c in wall %}<a class="c-{{ c.slug }}" href="{% url 'color' c.slug %}"><span>{{ c.name }}</span></a>{% endfor %}</div>
+</section>
+
+{% if compare.0 and compare.1 %}
+<section class="duel">
+  <div class="duel__text"><h2>Stuck between two? Tape it off.</h2><p class="lede">Drag the tape across the wall. Same room, same light, two colors side by side.</p>
+    <div><a class="link" href="{% url 'visualizer' %}?room=sitting&amp;a={{ compare.0.slug }}&amp;b={{ compare.1.slug }}">Compare your own two {% icon "arrow-right" 20 %}</a></div></div>
+  <div data-scene>{% include "_room.html" with room="sitting" color=compare.0 b=compare.1 alt="A sitting room with a white fireplace and a blue sofa, half in each color" sizes="(max-width: 52rem) 100vw, 67vw" %}</div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="wrap">
+    <div class="split-head"><h2>Four rooms, four good decisions</h2><p class="lede">Photographs of real rooms with our colors on the walls. Choose one to see the color close up.</p></div>
+    <div class="scenes">
+      {% for room, info, c in scenes %}<a class="scene" href="{% url 'color' c.slug %}">{% include "_room.html" with color=c alt=info.2 sizes="(max-width: 52rem) 100vw, 60vw" %}
+        <span class="scene__cap"><i class="c-{{ c.slug }}"></i><span>{{ c.name }}<small>{{ info.0 }}</small></span></span></a>{% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="plan section">
+  <div class="wrap plan__grid">
+    <div class="stack"><h2>Buy the right number of cans</h2><p class="lede">Leftover paint is money drying out in the garage. Measure the room, tell us about the doors and windows, and we do the sums for two coats.</p></div>
+    <form class="mini" action="{% url 'calculator' %}" method="get">
+      <input type="hidden" name="shape" value="room"><input type="hidden" name="coats" value="2"><input type="hidden" name="finish" value="eggshell-wall-paint">
+      <div class="mini__row"><div class="field"><label for="m-l">Length, ft</label><input id="m-l" name="length" type="number" inputmode="decimal" min="1" max="100" step="0.1" value="14" required></div>
+        <div class="field"><label for="m-w">Width, ft</label><input id="m-w" name="width" type="number" inputmode="decimal" min="1" max="100" step="0.1" value="12" required></div>
+        <div class="field"><label for="m-h">Height, ft</label><input id="m-h" name="height" type="number" inputmode="decimal" min="4" max="30" step="0.1" value="8" required></div></div>
+      <div class="mini__row"><div class="field"><label for="m-d">Doors</label><input id="m-d" name="doors" type="number" inputmode="numeric" min="0" max="20" value="1" required></div>
+        <div class="field"><label for="m-n">Windows</label><input id="m-n" name="windows" type="number" inputmode="numeric" min="0" max="20" value="2" required></div></div>
+      <button class="btn btn--wide">Work it out</button>
+    </form>
+  </div>
+</section>
+
+<section class="section"><div class="wrap">
+  <div class="split-head"><h2>How it usually goes</h2></div>
+  <ol class="steps"><li><h3>Samples first</h3><p>Order two or three sheets of real paint for $3 each. Move them around the room for a few days.</p></li>
+    <li><h3>Then the cans</h3><p>We mix your paint on the next working day. You can change your mind until then, at no cost.</p></li>
+    <li><h3>Then the weekend</h3><p>One gallon covers about 375 square feet per coat. Two coats, four hours apart, and the room is done.</p></li></ol>
+</div></section>
+
+{% if kit %}<section class="kit"><div class="kit__art">{% include "art/tool.html" with slug=kit.slug %}</div>
+  <div class="kit__text"><h2>{{ kit.name }}</h2><p class="lede">{{ kit.short }}</p>{% with v=kit.variants.all.0 %}<form method="post" action="{% url 'cart_add' %}" data-add>{% csrf_token %}<input type="hidden" name="product" value="{{ kit.slug }}"><div class="actions"><button class="btn">Add for {{ v.price|money }}</button><a class="link" href="{{ kit.get_absolute_url }}">What is in the box</a></div></form>{% endwith %}</div></section>{% endif %}
+{% endblock %}

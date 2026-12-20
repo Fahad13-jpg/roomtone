@@ -1,0 +1,6 @@
+<div class="field{% if half %} half{% endif %}">
+  <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required and not field.field.needed %} <span class="optional">(optional)</span>{% endif %}</label>
+  {{ field }}
+  {% if field.help_text %}<p class="help">{{ field.help_text }}</p>{% endif %}
+  {% if field.errors %}<p class="error" id="{{ field.name }}-error">{{ field.errors.0 }}</p>{% endif %}
+</div>

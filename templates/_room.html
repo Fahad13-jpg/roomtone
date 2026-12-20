@@ -1,0 +1,7 @@
+{% load static %}<div class="room room--{{ room }}" data-room="{{ room }}">
+  {% with l="rooms/"|add:room|add:"-l.webp" s="rooms/"|add:room|add:"-s.webp" %}<img src="{% static l %}" srcset="{% static s %} {% if room == 'office' or room == 'corner' %}700w{% else %}1000w{% endif %}, {% static l %} {% if room == 'office' or room == 'corner' %}1300w{% else %}2000w{% endif %}" sizes="{{ sizes|default:'100vw' }}" alt="{{ alt|default:'' }}"{% if eager %} fetchpriority="high"{% else %} loading="lazy"{% endif %}>{% endwith %}
+  <div class="room__paint c-{{ color.slug }}" data-paint="a"></div>
+  {% if b %}<div class="room__paint room__paint--b c-{{ b.slug }}" data-paint="b"></div>{% endif %}
+  <div class="room__evening"></div>
+  {% if b %}<input class="split" type="range" min="0" max="100" value="50" aria-label="Move the tape between the two colors" data-split><div class="tapeline" aria-hidden="true"><span>{% load money %}{% icon "arrows-left-right" 22 %}</span></div>{% endif %}
+</div>

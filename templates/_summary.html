@@ -1,0 +1,5 @@
+{% load money %}<p class="sum"><span>Items ({{ q.count }})</span><span class="num">{{ q.subtotal|money2 }}</span></p>
+{% if q.discount %}<p class="sum"><span>Code {{ q.code }}</span><span class="num">-{{ q.discount|money2 }}</span></p>{% endif %}
+<p class="sum"><span>Shipping</span><span class="num">{% if q.shipping %}{{ q.shipping|money2 }}{% else %}Free{% endif %}</span></p>
+<p class="sum"><span>Sales tax</span><span class="num">{% if q.tax_known %}{{ q.tax|money2 }}{% else %}At checkout{% endif %}</span></p>
+<p class="sum sum--total"><span>Total</span><span class="num">{{ q.total|money2 }}</span></p>

@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% load static money %}
+{% block title %}{{ color.name }} {{ color.code }}{% endblock %}{% block og %}{{ color.name }} by Roomtone{% endblock %}{% block description %}{{ color.blurb }} {{ color.get_undertone_display }} undertone, LRV {{ color.lrv }}.{% endblock %}
+{% block head %}<script src="{% static 'js/room.js' %}" type="module"></script>{% endblock %}
+{% block main %}
+<div class="color">
+  <div class="color__view" data-scene>
+    {% include "_room.html" with room="living" color=color eager=True alt="A living room painted in "|add:color.name sizes="(max-width: 52rem) 100vw, 58vw" %}
+    <div class="views" role="group" aria-label="Room and light">
+      {% for key, info in rooms %}<button type="button" data-view="{{ key }}" data-alt="{{ info.2 }}" data-l="{% with f='rooms/'|add:key|add:'-l.webp' %}{% static f %}{% endwith %}" data-s="{% with f='rooms/'|add:key|add:'-s.webp' %}{% static f %}{% endwith %}" aria-pressed="{% if key == 'living' %}true{% else %}false{% endif %}">{{ info.0 }}</button>{% endfor %}
+      <button type="button" class="views__light" data-evening aria-pressed="false">{% icon "moon" 18 %}Evening</button>
+    </div>
+  </div>
+  <div class="color__buy">
+    <div class="stack">
+      <div class="color__title"><h1>{{ color.name }}</h1>
+        <form method="post" action="{% url 'save_color' color.slug %}" data-save>{% csrf_token %}<button class="icon-btn save" aria-pressed="{{ saved|yesno:'true,false' }}" aria-label="Save {{ color.name }}">{% icon "heart" 28 %}</button></form></div>
+      <p class="lede">{{ color.blurb }}</p>
+      <dl class="facts"><div><dt>Code</dt><dd>{{ color.code }}</dd></div><div><dt>Undertone</dt><dd>{{ color.get_undertone_display }}</dd></div><div><dt><abbr title="Light reflectance value, from 0 for black to 100 for white">LRV</abbr></dt><dd class="num">{{ color.lrv }}</dd></div></dl>
+    </div>
+    {% if sample %}<div class="sample c-{{ color.slug }}">{% include "art/sheet.html" %}<div><strong>Sample it for {{ sample.price|money }}</strong><p>Real paint on an 8 x 8 inch sheet that peels off clean.</p></div>
+      <form method="post" action="{% url 'cart_add' %}" data-add>{% csrf_token %}<input type="hidden" name="product" value="{{ sample.product.slug }}"><input type="hidden" name="color" value="{{ color.slug }}"><button class="btn btn--small">Add sample</button></form></div>{% endif %}
+    {% if first %}<form class="stack" method="post" action="{% url 'cart_add' %}" data-add data-buy>{% csrf_token %}<input type="hidden" name="color" value="{{ color.slug }}">
+      <fieldset class="pick"><legend>Finish</legend>
+        {% for p in paints %}<label class="opt"><input type="radio" name="product" value="{{ p.product.slug }}"{% if p.product.slug == first.product.slug %} checked{% endif %} {% for v in p.sizes %}data-{{ v.size|lower }}="{{ v.price|money }}" data-{{ v.size|lower }}-left="{{ v.stock }}" {% endfor %}><span><strong>{{ p.finish.0 }}</strong><small>{{ p.finish.1 }}</small></span></label>{% endfor %}
+      </fieldset>
+      <fieldset class="pick"><legend>Size</legend><div class="opts-2">
+        {% for v in first.sizes %}<label class="opt"><input type="radio" name="size" value="{{ v.size }}"{% if v.size == "Gallon" %} checked{% endif %}><span><strong>{{ v.size }}</strong><strong class="num" data-price="{{ v.size|lower }}">{{ v.price|money }}</strong><small>{% if v.size == "Gallon" %}About 375 sq ft, one coat{% else %}About 94 sq ft, one coat{% endif %}</small></span></label>{% endfor %}</div></fieldset>
+      <div class="buy">{% include "_qty.html" %}<button class="btn btn--wide" data-submit>Add to cart</button></div>
+      <p class="error" data-stock hidden></p>
+      <ul class="notes"><li>{% icon "calculator" 20 %}<span>Not sure how much? <a href="{% url 'calculator' %}?color={{ color.slug }}">Work it out for your room</a>.</span></li><li>{% icon "truck" 20 %}<span>{{ store.SHIPPING|money }} shipping, free from {{ store.FREE_SHIPPING_FROM|money }}. Mixed within one working day.</span></li><li>{% icon "warning-circle" 20 %}<span>Mixed paint cannot be returned. You can cancel until we start mixing.</span></li></ul>
+    </form>{% endif %}
+  </div>
+</div>
+
+<section><div class="wrap section"><div class="split-head"><h2>What it does in your light</h2><p class="lede">Find the way your main window faces. Paint changes more with light than with anything you put next to it.</p></div></div>
+  <ul class="sides c-{{ color.slug }}">{% for side, light, text in lights %}<li><h3>{{ side }}</h3><p>{{ light }} {{ text }}</p></li>{% endfor %}</ul></section>
+
+<section class="section"><div class="wrap"><div class="split-head"><h2>Goes well with</h2><p class="lede">One color for the trim, a quiet one for the next room, and one for something small, like a door or a shelf.</p></div></div>
+  <div class="trio">{% if color.partner %}<a class="c-{{ color.partner.slug }}" href="{{ color.partner.get_absolute_url }}"><strong>{{ color.partner.name }}</strong>In the next room</a>{% endif %}{% if color.trim %}<a class="c-{{ color.trim.slug }}" href="{{ color.trim.get_absolute_url }}"><strong>{{ color.trim.name }}</strong>On the trim</a>{% endif %}{% if color.accent %}<a class="c-{{ color.accent.slug }}" href="{{ color.accent.get_absolute_url }}"><strong>{{ color.accent.name }}</strong>As an accent</a>{% endif %}</div></section>
+
+<section class="almost"><div class="wrap"><div class="split-head"><h2>Almost {{ color.name }}</h2></div></div><div class="near">{% for c in near %}{% include "_chip.html" with color=c note=c.code %}{% endfor %}</div></section>
+{% endblock %}

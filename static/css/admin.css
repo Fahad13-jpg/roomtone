@@ -1,0 +1,10 @@
+/* Roomtone colors for the Django admin. */
+@font-face { font-family: Archivo; src: url("../fonts/archivo.woff2") format("woff2"); font-weight: 400 800; font-stretch: 100% 125%; font-display: swap; }
+html[data-theme], :root {
+  --primary: #1466d8; --secondary: #0b1a33; --accent: #dceafd; --primary-fg: #fff;
+  --header-bg: #0b1a33; --header-color: #d5e0f0; --header-link-color: #fff; --breadcrumbs-bg: #1466d8; --breadcrumbs-fg: #fff; --breadcrumbs-link-fg: #fff;
+  --button-bg: #1466d8; --button-hover-bg: #0d4ea8; --default-button-bg: #0b1a33; --default-button-hover-bg: #0d4ea8;
+  --font-family-primary: Archivo, "Segoe UI", sans-serif;
+}
+#header .brand { display: inline-flex; align-items: center; gap: .6rem; font-size: 1.15rem; font-weight: 750; font-stretch: 125%; letter-spacing: -.03em; color: #fff; text-decoration: none; }
+.module h2, .module caption, .button, input, select, textarea { border-radius: 0 !important; }

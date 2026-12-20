@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% load static money %}
+{% block title %}Try a room{% endblock %}{% block description %}Paint six real rooms in any of our 48 colors, compare two at once, and see them by day and by evening.{% endblock %}
+{% block head %}<script src="{% static 'js/room.js' %}" type="module"></script>{% endblock %}
+{% block main %}
+<div class="studio" data-studio>
+  <div class="studio__view" data-scene>
+    <div class="views" role="group" aria-label="Room and light">
+      {% for key, info in rooms %}<button type="button" data-view="{{ key }}" data-alt="{{ info.2 }}" data-l="{% with f='rooms/'|add:key|add:'-l.webp' %}{% static f %}{% endwith %}" data-s="{% with f='rooms/'|add:key|add:'-s.webp' %}{% static f %}{% endwith %}" aria-pressed="{% if key == room %}true{% else %}false{% endif %}">{{ info.0 }}</button>{% endfor %}
+      <button type="button" class="views__light" data-evening aria-pressed="false">{% icon "moon" 18 %}Evening</button>
+    </div>
+    {% if b %}{% include "_room.html" with color=a b=b eager=True alt="The room in your colors" sizes="(max-width: 64rem) 100vw, 72vw" %}{% else %}{% include "_room.html" with color=a b=a eager=True alt="The room in your colors" sizes="(max-width: 64rem) 100vw, 72vw" %}{% endif %}
+  </div>
+  <div class="studio__side">
+    <h1>Try a room</h1>
+    <div class="slots" role="group" aria-label="Which side to paint">
+      <button type="button" class="c-{{ a.slug }}" data-slot="a" aria-pressed="true"><span data-name>{{ a.name }}</span><small data-note>{{ a.code }}</small></button>
+      <button type="button"{% if b %} class="c-{{ b.slug }}"{% endif %} data-slot="b" aria-pressed="false"><span data-name>{% if b %}{{ b.name }}{% else %}Compare{% endif %}</span><small data-note>{% if b %}{{ b.code }}{% else %}Add a second color{% endif %}</small></button>
+    </div>
+    <div class="dots" role="group" aria-label="Colors">{% for c in colors %}<button type="button" class="c-{{ c.slug }}" data-slug="{{ c.slug }}" data-name="{{ c.name }}" data-code="{{ c.code }}" data-url="{% url 'color' c.slug %}" aria-label="{{ c.name }}" title="{{ c.name }}" aria-pressed="{% if c.slug == a.slug %}true{% else %}false{% endif %}"></button>{% endfor %}</div>
+    <div class="studio__act">
+      {% if sample %}<form method="post" action="{% url 'cart_add' %}" data-add>{% csrf_token %}<input type="hidden" name="product" value="{{ sample.product.slug }}"><input type="hidden" name="color" value="{{ a.slug }}" data-current><button class="btn btn--wide">Add a sample, {{ sample.price|money }}</button></form>{% endif %}
+      <a class="btn btn--plain" href="{% url 'color' a.slug %}" data-current-link>Buy {{ a.name }}</a>
+      <div class="actions"><button type="button" class="link" data-shuffle>{% icon "shuffle" 20 %}Surprise me</button><button type="button" class="link" data-remove{% if not b %} hidden{% endif %}>{% icon "x" 20 %}One color</button><button type="button" class="link" data-copy>{% icon "link-simple" 20 %}<span>Copy link</span></button></div>
+    </div>
+    <p class="muted">Every screen shows color a little differently. This helps you choose which samples to order, not which gallon.</p>
+  </div>
+</div>
+{% endblock %}

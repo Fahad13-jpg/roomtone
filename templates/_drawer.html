@@ -1,0 +1,6 @@
+{% load money %}<div class="drawer__in">
+  <div class="drawer__top"><h2>{% if error %}Not added{% else %}In your cart{% endif %}</h2><button class="icon-btn" type="button" aria-label="Close the cart" data-close autofocus>{% icon "x" 24 %}</button></div>
+  {% if error %}<p class="note note--error">{% icon "warning-circle" 22 %}<span>{{ error }}</span></p>{% elif added %}<p class="note">{% icon "check-circle" 22 %}<span>{{ added.title }} added.</span></p>{% endif %}
+  <ul class="drawer__list">{% for line in q.lines %}<li class="line">{% include "_pic.html" with slug=line.variant.product.slug %}<span><strong>{{ line.title }}</strong><small>{{ line.detail }}, {{ line.quantity }} x {{ line.variant.price|money }}</small></span><span class="num">{{ line.total|money }}</span></li>{% endfor %}</ul>
+  <div class="drawer__foot">{% include "_ship_gap.html" with where="drawer" %}<p class="sum"><strong>Subtotal</strong><strong class="num">{{ q.subtotal|money2 }}</strong></p><a class="btn btn--wide" href="{% url 'checkout' %}">Check out</a><a class="btn btn--plain btn--wide" href="{% url 'cart' %}">View cart</a></div>
+</div>

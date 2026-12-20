@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% load static money %}
+{% block title %}Paint calculator{% endblock %}{% block description %}Enter the size of your room. We take off the doors and windows and tell you how many cans to buy.{% endblock %}
+{% block main %}
+<div class="wrap page-head"><h1>How much paint?</h1><p class="lede">Measure in feet. We subtract {{ store.DOOR_AREA }} square feet for a door and {{ store.WINDOW_AREA }} for a window, then round up to whole cans.</p></div>
+<div class="wrap calc">
+  <form class="stack" method="get" data-calc>
+    <fieldset class="pick"><legend>What are you painting?</legend><div class="seg">{% for radio in form.shape %}<label class="opt">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div></fieldset>
+    <div class="form">
+      <div class="half">{% include "_field.html" with field=form.length %}</div>
+      <div class="half" data-width>{% include "_field.html" with field=form.width %}</div>
+      <div class="half">{% include "_field.html" with field=form.height %}</div>
+      <div class="half calc__row">{% include "_field.html" with field=form.doors %}</div>
+      <div class="half">{% include "_field.html" with field=form.windows %}</div>
+    </div>
+    <fieldset class="pick"><legend>Coats</legend><div class="seg">{% for radio in form.coats %}<label class="opt">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}</div><p class="muted">Two is right for nearly every room. Take three for bright yellows and reds.</p></fieldset>
+    <div class="form"><div class="half">{% include "_field.html" with field=form.color %}</div><div class="half">{% include "_field.html" with field=form.finish %}</div></div>
+    <label class="check">{{ form.primer }}<span>{{ form.primer.label }}</span></label>
+    <button class="btn" data-calc-go>Work it out</button>
+  </form>
+  <div class="answer" data-answer aria-live="polite">{% include "_estimate.html" %}</div>
+</div>
+{% endblock %}

@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block title %}Privacy{% endblock %}
+{% block main %}<div class="wrap page-head"><h1>Privacy</h1><p class="lede">We keep what we need to send you paint, and nothing for advertising.</p></div><div class="wrap section"><div class="prose">
+<h2>What we store</h2><ul><li><strong>Orders:</strong> your name, email, address, phone if you give it, and what you bought.</li><li><strong>Accounts:</strong> your name, email, saved colors, and a scrambled form of your password that we cannot read.</li><li><strong>Messages:</strong> what you write to us in the contact form.</li><li><strong>Abuse protection:</strong> a scrambled form of your network address, deleted after a day.</li></ul>
+<h2>Cookies</h2><p>Two, both needed for the shop to work: one remembers your cart and sign-in for two weeks, one protects forms from being sent by other sites. There is no tracking and no outside script.</p>
+<h2>How long</h2><p>Personal details on orders and messages are erased after two years. The amounts stay for our books, without your name.</p>
+<h2>Who sees it</h2><p>Only our staff, the carrier who brings your order{% if stripe_on %}, and Stripe, which handles the payment{% endif %}. Visitors who open the staff demonstration see names and addresses hidden.</p>
+<h2>Your choices</h2><p>Ask us to show, correct or delete your details at <a href="mailto:{{ store.EMAIL }}">{{ store.EMAIL }}</a>.</p><p>This is a portfolio project. Please do not enter a real address or a password you use anywhere else.</p></div></div>{% endblock %}

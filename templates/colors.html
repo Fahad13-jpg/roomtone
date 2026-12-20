@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% load static money %}
+{% block title %}All 48 paint colors{% endblock %}{% block description %}Browse every Roomtone color by family, undertone, depth and the light in your room.{% endblock %}
+{% block main %}
+<div class="wrap page-head"><h1>Colors</h1><p class="lede">Not sure where to start? Tell us which way your windows face. Cool light wants a warm color, and strong sun can take a cool one.</p></div>
+<form class="filters" method="get" data-filters><div class="wrap filters__in">
+  <label>Family<select name="family"><option value="">All families</option>{% for v, l in families %}<option value="{{ v }}"{% if chosen.family == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+  <label>Undertone<select name="undertone"><option value="">Any undertone</option>{% for v, l in undertones %}<option value="{{ v }}"{% if chosen.undertone == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+  <label>Depth<select name="depth"><option value="">Light to deep</option>{% for v, l in depths %}<option value="{{ v }}"{% if chosen.depth == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+  <label>Windows face<select name="light"><option value="">Any direction</option>{% for v, l in lights %}<option value="{{ v }}"{% if chosen.light == v %} selected{% endif %}>{{ l }}</option>{% endfor %}</select></label>
+  <label>Name or code<input type="search" name="q" value="{{ chosen.q }}" maxlength="40" autocomplete="off"></label>
+  <noscript><button class="btn btn--small">Show</button></noscript>
+</div></form>
+<div data-results aria-live="polite">{% include "_color_grid.html" %}</div>
+{% endblock %}

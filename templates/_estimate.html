@@ -1,0 +1,8 @@
+{% load money %}{% if result %}{% if picked %}<div class="answer__color c-{{ picked.slug }}"><span>{{ picked.name }}</span><span>{{ picked.code }}</span></div>{% endif %}
+<div class="answer__main"><p>You need</p><p class="answer__cans num">{{ result.cans }}</p>
+  <p>{{ result.area }} square feet of wall{% if form.cleaned_data.coats > 1 %}, painted {% if form.cleaned_data.coats == 2 %}twice{% else %}three times{% endif %}{% endif %}. That is {{ result.needed }} gallons at {{ coverage }} square feet each.</p>
+  <ul class="answer__rows num">{% for v, c, n in rows %}<li><span>{{ n }} x {{ v.product.name }}, {{ v.size|lower }}</span><span>{% widthratio v.price 1 n as t %}{{ t|money }}</span></li>{% endfor %}<li class="total"><span>Before shipping and tax</span><span>{{ cost|money }}</span></li></ul>
+  {% if picked %}<form method="post" action="{% url 'calculator' %}" data-once>{% csrf_token %}{% for name, value in form.cleaned_data.items %}{% if name == "color" or name == "finish" %}<input type="hidden" name="{{ name }}" value="{{ value.slug }}">{% elif name == "primer" %}{% if value %}<input type="hidden" name="primer" value="on">{% endif %}{% elif value is not None %}<input type="hidden" name="{{ name }}" value="{{ value }}">{% endif %}{% endfor %}<button class="btn btn--wide">Add all of it to the cart</button></form>
+  {% else %}<p class="answer__foot">Choose a color in the form to add the cans to your cart.</p>{% endif %}
+  <p class="answer__foot">Rough, porous or textured walls drink more. Add a quart if yours are.</p></div>
+{% else %}<div class="answer__main"><p>Almost there</p><ul class="answer__rows">{% for field in form %}{% for e in field.errors %}<li>{{ field.label }}: {{ e }}</li>{% endfor %}{% endfor %}</ul></div>{% endif %}

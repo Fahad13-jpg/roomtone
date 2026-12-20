@@ -1,0 +1,17 @@
+{% load static money %}<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>{% block title %}{% endblock %} | Roomtone staff</title><link rel="icon" href="{% static 'brand/favicon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'css/site.css' %}"><link rel="stylesheet" href="{% url 'palette' palette_version %}"><link rel="stylesheet" href="{% static 'css/staff.css' %}"><script src="{% static 'js/shop.js' %}" type="module"></script></head>
+<body class="staff"><a class="skip" href="#main">Skip to the main content</a>
+<header class="rail"><a class="logo" href="{% url 'staff_overview' %}"><img src="{% static 'brand/mark-light.svg' %}" alt="" width="28" height="28">Roomtone</a>
+{% with here=request.resolver_match.url_name %}<nav aria-label="Staff">
+<a href="{% url 'staff_overview' %}"{% if here == "staff_overview" %} aria-current="page"{% endif %}>{% icon "chart-bar" 20 %}Overview</a>
+<a href="{% url 'staff_orders' %}"{% if here == "staff_orders" or here == "staff_order" %} aria-current="page"{% endif %}>{% icon "package" 20 %}Orders</a>
+<a href="{% url 'staff_mixing' %}"{% if here == "staff_mixing" %} aria-current="page"{% endif %}>{% icon "paint-bucket" 20 %}To mix{% if to_mix %}<b class="num">{{ to_mix }}</b>{% endif %}</a>
+<a href="{% url 'staff_stock' %}"{% if here == "staff_stock" %} aria-current="page"{% endif %}>{% icon "drop-half" 20 %}Stock{% if low_count %}<b class="num">{{ low_count }}</b>{% endif %}</a>
+<a href="{% url 'staff_inbox' %}"{% if here == "staff_inbox" %} aria-current="page"{% endif %}>{% icon "envelope-simple" 20 %}Messages{% if new_messages %}<b class="num">{{ new_messages }}</b>{% endif %}</a>
+{% if user.is_staff %}<a href="{% url 'admin:index' %}">{% icon "sliders-horizontal" 20 %}Catalog</a>{% endif %}</nav>{% endwith %}
+<div class="rail__end"><a href="{% url 'home' %}">View the shop</a><form method="post" action="{% url 'logout' %}">{% csrf_token %}<button>Sign out</button></form></div></header>
+<main id="main">{% if not may_edit %}<p class="note">{% icon "eye" 22 %}<span>You are looking at the demonstration. Names are hidden and nothing can be changed.</span></p>{% endif %}
+{% for message in messages %}<p class="note{% if message.level_tag == 'error' %} note--error{% endif %}" role="status"><span>{{ message }}</span></p>{% endfor %}
+{% block main %}{% endblock %}</main></body></html>

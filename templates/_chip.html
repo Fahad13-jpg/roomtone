@@ -1,0 +1,1 @@
+<a class="chip c-{{ color.slug }}" href="{% url 'color' color.slug %}"><strong>{{ color.name }}</strong><small>{% if note %}{{ note }}{% else %}{{ color.code }}, {{ color.get_undertone_display|lower }}, LRV {{ color.lrv }}{% endif %}</small></a>
